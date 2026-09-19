@@ -1,0 +1,103 @@
+from pydantic import BaseModel, Field
+from typing import List, Dict, Any, Optional
+
+class RequirementItem(BaseModel):
+    id: str
+    title: str
+    category: str
+    priority: str
+    description: str
+    constraints: Dict[str, Any] = {}
+
+class ArchitectureNode(BaseModel):
+    id: str
+    name: str
+    type: str
+    trust_zone: str
+    criticality: str
+    hardware: Optional[str] = None
+
+class ArchitectureConnection(BaseModel):
+    from_node: str = Field(alias="from")
+    to_node: str = Field(alias="to")
+    protocol: str
+    is_encrypted: bool
+    max_latency_ms: int
+    trust_crossing: bool
+
+class ArchitectureTopology(BaseModel):
+    system_name: str
+    version: str
+    ecus: List[ArchitectureNode]
+    connections: List[ArchitectureConnection]
+
+class RunnableEntity(BaseModel):
+    name: str
+    can_be_concurrent: bool
+    min_interval: float
+    symbol: str
+
+class ARXMLComponent(BaseModel):
+    short_name: str
+    component_type: str
+    ports: List[Dict[str, Any]] = []
+    runnables: List[RunnableEntity] = []
+    events: List[Dict[str, Any]] = []
+
+class FindingItem(BaseModel):
+    id: str
+    category: str  # Security, Scalability, Performance, CPU, RAM, Traceability
+    severity: str  # Critical, High, Medium, Low, Info
+    title: str
+    description: str
+    affected_component: str
+    related_requirement: Optional[str] = None
+    evidence: str
+    recommendation: str
+    confidence: float
+
+class TraceabilityLink(BaseModel):
+    requirement_id: str
+    req_description: str
+    architecture_component: Optional[str] = None
+    arxml_entity: Optional[str] = None
+    source_file: Optional[str] = None
+    function_symbol: Optional[str] = None
+    status: str  # IMPLEMENTED, PARTIALLY_IMPLEMENTED, NOT_IMPLEMENTED, UNCERTAIN
+    gap_reason: Optional[str] = None
+    confidence: float
+
+class CodeFileAnalysis(BaseModel):
+    filename: str
+    language: str
+    lines_of_code: int
+    complexity_score: str
+    findings_count: int
+    findings: List[FindingItem] = []
+    optimized_code_snippet: Optional[str] = None
+
+class AWSComponentReview(BaseModel):
+    component: str
+    role: str
+    security_eval: str
+    scalability_eval: str
+    performance_eval: str
+
+class SelfArchitectureReview(BaseModel):
+    title: str
+    overall_health_score: int
+    aws_services_analyzed: List[AWSComponentReview]
+    key_strengths: List[str]
+    identified_risks: List[str]
+    optimization_roadmap: List[str]
+
+class AnalysisReport(BaseModel):
+    project_name: str
+    created_at: str
+    health_score: int
+    requirements_count: int
+    arxml_components_count: int
+    code_files_count: int
+    findings: List[FindingItem]
+    traceability_matrix: List[TraceabilityLink]
+    self_architecture_review: Optional[SelfArchitectureReview] = None

@@ -1,0 +1,64 @@
+{
+  "system_name": "Automotive Braking & ECU Architecture",
+  "version": "2.4.0",
+  "ecus": [
+    {
+      "id": "ecu_sensor",
+      "name": "Wheel Speed Sensor ECU",
+      "type": "Sensor Controller",
+      "trust_zone": "Untrusted External",
+      "criticality": "Medium",
+      "hardware": "NXP S32K144"
+    },
+    {
+      "id": "ecu_gateway",
+      "name": "Central Security Gateway ECU",
+      "type": "Gateway",
+      "trust_zone": "DMZ / Trust Boundary",
+      "criticality": "High",
+      "hardware": "RH850/F1KM"
+    },
+    {
+      "id": "ecu_brake",
+      "name": "Brake Control ECU",
+      "type": "Actuator Controller",
+      "trust_zone": "Trusted Safety Zone",
+      "criticality": "ASIL-D",
+      "hardware": "Infineon AURIX TC399"
+    },
+    {
+      "id": "ecu_infotainment",
+      "name": "Infotainment & Telematics ECU",
+      "type": "Domain Controller",
+      "trust_zone": "Untrusted External",
+      "criticality": "Low",
+      "hardware": "NVIDIA Orin / ARM Cortex-A72"
+    }
+  ],
+  "connections": [
+    {
+      "from": "ecu_sensor",
+      "to": "ecu_gateway",
+      "protocol": "CAN-FD",
+      "is_encrypted": false,
+      "max_latency_ms": 10,
+      "trust_crossing": true
+    },
+    {
+      "from": "ecu_gateway",
+      "to": "ecu_brake",
+      "protocol": "FlexRay",
+      "is_encrypted": false,
+      "max_latency_ms": 5,
+      "trust_crossing": true
+    },
+    {
+      "from": "ecu_gateway",
+      "to": "ecu_infotainment",
+      "protocol": "Ethernet SOME/IP",
+      "is_encrypted": false,
+      "max_latency_ms": 20,
+      "trust_crossing": false
+    }
+  ]
+}
